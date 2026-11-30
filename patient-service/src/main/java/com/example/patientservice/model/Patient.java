@@ -74,5 +74,9 @@ public class Patient {
     public void setRegistrationDate(LocalDate registrationDate) {
         this.registeredDate = registrationDate;
     }
+
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
     /* Getters and Setters -------------------------End*/
 }
