@@ -30,4 +30,13 @@ public class PatientMapper {
 
         return patient;
     }
+
+    public static Patient toUpdate(Patient patient,PatientRequestDto patientRequestDto) {
+        patient.setName(patientRequestDto.getName());
+        patient.setAddress(patientRequestDto.getAddress());
+        patient.setEmail(patientRequestDto.getEmail());
+        patient.setDateOfBirth(LocalDate.parse(patientRequestDto.getDateOfBirth()));
+
+        return patient;
+    }
 }
