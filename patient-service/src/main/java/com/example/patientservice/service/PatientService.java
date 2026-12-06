@@ -4,6 +4,7 @@ import com.example.patientservice.dto.PatientRequestDto;
 import com.example.patientservice.dto.PatientResponseDto;
 import com.example.patientservice.exception.EmailAlreadyExistException;
 import com.example.patientservice.exception.PatientNotFoundException;
+import com.example.patientservice.grpc.BillingServiceGrpcClient;
 import com.example.patientservice.mapper.PatientMapper;
 import com.example.patientservice.model.Patient;
 import com.example.patientservice.repository.PatientRepository;
@@ -14,7 +15,10 @@ import java.util.UUID;
 @Service
 public class PatientService {
     private final PatientRepository patientRepository;
-    public PatientService(PatientRepository patientRepository) {
+    private final BillingServiceGrpcClient  billingServiceGrpcClient;
+
+    public PatientService(PatientRepository patientRepository, BillingServiceGrpcClient billingServiceGrpcClient) {
+        this.billingServiceGrpcClient = billingServiceGrpcClient;
         this.patientRepository = patientRepository;
     }
 
@@ -29,6 +33,7 @@ public class PatientService {
             throw new EmailAlreadyExistException("The email "+email+" is already exist");
         }
         Patient patient = patientRepository.save(PatientMapper.toEntity(patientRequestDto));
+        billingServiceGrpcClient.createBillingAccount(patient.getId().toString(),patient.getName(),patient.getEmail());
         return PatientMapper.toDto(patient);
     }
 
