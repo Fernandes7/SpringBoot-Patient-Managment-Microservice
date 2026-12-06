@@ -5,6 +5,7 @@ import com.example.patientservice.dto.PatientResponseDto;
 import com.example.patientservice.exception.EmailAlreadyExistException;
 import com.example.patientservice.exception.PatientNotFoundException;
 import com.example.patientservice.grpc.BillingServiceGrpcClient;
+import com.example.patientservice.kafka.KafkaProduces;
 import com.example.patientservice.mapper.PatientMapper;
 import com.example.patientservice.model.Patient;
 import com.example.patientservice.repository.PatientRepository;
@@ -16,10 +17,12 @@ import java.util.UUID;
 public class PatientService {
     private final PatientRepository patientRepository;
     private final BillingServiceGrpcClient  billingServiceGrpcClient;
+    private final KafkaProduces kafkaProduces;
 
-    public PatientService(PatientRepository patientRepository, BillingServiceGrpcClient billingServiceGrpcClient) {
+    public PatientService(PatientRepository patientRepository, BillingServiceGrpcClient billingServiceGrpcClient,KafkaProduces kafkaProduces) {
         this.billingServiceGrpcClient = billingServiceGrpcClient;
         this.patientRepository = patientRepository;
+        this.kafkaProduces = kafkaProduces;
     }
 
     public List<PatientResponseDto> getPatients(){
@@ -34,6 +37,7 @@ public class PatientService {
         }
         Patient patient = patientRepository.save(PatientMapper.toEntity(patientRequestDto));
         billingServiceGrpcClient.createBillingAccount(patient.getId().toString(),patient.getName(),patient.getEmail());
+        kafkaProduces.sendEvent(patient);
         return PatientMapper.toDto(patient);
     }
 
