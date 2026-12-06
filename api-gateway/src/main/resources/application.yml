@@ -1,0 +1,43 @@
+server:
+  # Port on which the API Gateway listens for incoming client requests
+  port: 4004
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # ------------------------------------------------------------------
+            # Route 1: Patient Service REST API
+            # Example: GET http://localhost:4004/api/patients/123
+            #       -> GET http://patient-service:4000/patients/123
+            # ------------------------------------------------------------------
+            - id: patient-service-route
+              # Uses the Docker container name 'patient-service' on the shared internal network
+              uri: http://patient-service:4000
+              predicates:
+                # Matches any incoming path starting with /api/patients/
+                - Path=/api/patients/**
+              filters:
+                # Removes the first path segment (/api) before forwarding to patient-service
+                - StripPrefix=1
+
+            # ------------------------------------------------------------------
+            # Route 2: Patient Service OpenAPI / Swagger Documentation
+            # Example: GET http://localhost:4004/api-docs/patients
+            #       -> GET http://patient-service:4000/v3/api-docs
+            # ------------------------------------------------------------------
+            - id: api-docs-patient-route
+              uri: http://patient-service:4000
+              predicates:
+                # Matches the gateway-specific docs path for the patient service
+                - Path=/api-docs/patients
+              filters:
+                # Rewrites the incoming path to Springdoc's default OpenAPI JSON endpoint
+                - RewritePath=/api-docs/patients, /v3/api-docs
+
+
+
+
+
